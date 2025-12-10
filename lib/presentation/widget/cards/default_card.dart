@@ -18,7 +18,11 @@ class DefaultCard extends StatelessWidget {
           color: AppColors.greyCard,
           borderRadius: BorderRadius.circular(20),
         ),
-        child: Text(title, style: AppFonts.jostRegular.copyWith(fontSize: 20)),
+        child: Text(
+          title,
+          style: AppFonts.jostRegular.copyWith(fontSize: 20),
+          textAlign: TextAlign.center,
+        ),
       ),
     );
   }

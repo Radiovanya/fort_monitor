@@ -2,18 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fort_monitor/presentation/router/app_router.dart';
 import 'package:fort_monitor/presentation/theme/app_fonts.dart';
-import 'package:fort_monitor/domain/service/supabase_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  try {
-    // Инициализация Supabase
-    await SupabaseService.initialize();
-  } catch (e) {
-    debugPrint('Ошибка инициализации Supabase: $e');
-    // Продолжаем запуск приложения даже при ошибке Supabase
-  }
 
   runApp(const ProviderScope(child: FortMonitorApp()));
 }

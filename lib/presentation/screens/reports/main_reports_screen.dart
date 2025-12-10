@@ -12,7 +12,7 @@ class ReportsItem {
 }
 
 final List<ReportsItem> reportsItems = [
-  ReportsItem(title: 'Регламентное обслуживание', download: ''),
+  ReportsItem(title: 'Регламентированое ТО', download: ''),
   ReportsItem(title: 'Ремонт', download: ''),
   ReportsItem(title: 'Шины и диски', download: ''),
   ReportsItem(title: 'Заправки и пробег', download: ''),
@@ -45,7 +45,7 @@ class _MainReportsScreenState extends State<MainReportsScreen> {
                 margin: const EdgeInsets.symmetric(vertical: 20),
                 child: Text(
                   'Отчеты по автомобилю',
-                  style: AppFonts.jostRegular.copyWith(fontSize: 20),
+                  style: AppFonts.jostRegular.copyWith(fontSize: 18),
                 ),
               ),
               SizedBox(height: 20),

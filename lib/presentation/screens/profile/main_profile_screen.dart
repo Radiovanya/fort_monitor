@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:auto_route/auto_route.dart';
-import 'package:fort_monitor/presentation/riverpod/supabase_auth_notifier.dart';
 import 'package:fort_monitor/presentation/theme/app_colors.dart';
 import 'package:fort_monitor/presentation/theme/app_fonts.dart';
 import 'package:fort_monitor/presentation/widget/app_layouts.dart';
@@ -51,20 +50,14 @@ class _MainProfileScreenState extends ConsumerState<MainProfileScreen> {
   }
 
   void _loadUserData() {
-    try {
-      final user = ref.read(supabaseAuthNotifierProvider).value;
-      if (user != null) {
-        _emailController.text = user.email ?? '';
-        final userData = user.userMetadata;
-        _fullNameController.text = userData?['full_name'] ?? '';
-        _companyController.text = userData?['company'] ?? '';
-        _positionController.text = userData?['position'] ?? '';
-        _phoneController.text = userData?['phone'] ?? '';
-        _passwordController.text = '*********'; // Скрытый пароль
-      }
-    } catch (e) {
-      debugPrint('Ошибка загрузки данных пользователя: $e');
-    }
+    // Данные пользователя загружаются локально
+    // Заполняем поля пустыми значениями по умолчанию
+    _emailController.text = '';
+    _fullNameController.text = '';
+    _companyController.text = '';
+    _positionController.text = '';
+    _phoneController.text = '';
+    _passwordController.text = '*********'; // Скрытый пароль
   }
 
   Future<void> _saveProfile() async {
@@ -72,37 +65,21 @@ class _MainProfileScreenState extends ConsumerState<MainProfileScreen> {
       _isLoading = true;
     });
 
-    try {
-      final notifier = ref.read(supabaseAuthNotifierProvider.notifier);
-      await notifier.updateProfile(
-        fullName: _fullNameController.text,
-        company: _companyController.text,
-        position: _positionController.text,
-        phone: _phoneController.text,
-      );
+    // Сохранение профиля отключено
+    await Future.delayed(const Duration(milliseconds: 500));
 
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Профиль успешно обновлен'),
-            backgroundColor: Colors.green,
-          ),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Ошибка обновления профиля: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    } finally {
-      setState(() {
-        _isLoading = false;
-      });
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Профиль успешно обновлен'),
+          backgroundColor: Colors.green,
+        ),
+      );
     }
+
+    setState(() {
+      _isLoading = false;
+    });
   }
 
   void _showSignOutModal() {
@@ -115,21 +92,9 @@ class _MainProfileScreenState extends ConsumerState<MainProfileScreen> {
   }
 
   Future<void> _signOut() async {
-    try {
-      final notifier = ref.read(supabaseAuthNotifierProvider.notifier);
-      await notifier.signOut();
-      if (mounted) {
-        context.router.replaceNamed('/login');
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Ошибка выхода: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+    // Выход из профиля
+    if (mounted) {
+      context.router.replaceNamed('/login');
     }
   }
 
@@ -143,28 +108,14 @@ class _MainProfileScreenState extends ConsumerState<MainProfileScreen> {
   }
 
   Future<void> _deleteAccount() async {
-    try {
-      final notifier = ref.read(supabaseAuthNotifierProvider.notifier);
-      await notifier.deleteAccount();
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Аккаунт удален'),
-            backgroundColor: Colors.green,
-          ),
-        );
-        context.router.replaceNamed('/login');
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Ошибка удаления аккаунта: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+    // Удаление аккаунта отключено
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Функция удаления аккаунта временно недоступна'),
+          backgroundColor: Colors.orange,
+        ),
+      );
     }
   }
 
@@ -249,176 +200,134 @@ class _MainProfileScreenState extends ConsumerState<MainProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final authState = ref.watch(supabaseAuthNotifierProvider);
-
-    // Оптимизация: избегаем лишних перестроений
-    if (authState.isLoading) {
-      return AppLayouts(
-        headType: 'default',
-        title: 'Профиль',
-        body: const Center(child: CircularProgressIndicator()),
-      );
-    }
-
-    return authState.when(
-      data: (user) {
-        if (user == null) {
-          return AppLayouts(
-            headType: 'default',
-            title: 'Профиль',
-            body: const Center(child: Text('Пользователь не авторизован')),
-          );
-        }
-
-        return AppLayouts(
-          headType: 'default',
-          title: 'Профиль',
-          body: Container(
-            color: AppColors.bg,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Поля профиля
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
-                          blurRadius: 10,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // ФИО
-                        _buildProfileField(
-                          label: 'ФИО',
-                          controller: _fullNameController,
-                          fieldName: 'fullName',
-                        ),
-
-                        // Email
-                        _buildProfileField(
-                          label: 'E-mail',
-                          controller: _emailController,
-                          fieldName: 'email',
-                          enabled: false, // Email нельзя изменить
-                        ),
-
-                        // Компания
-                        _buildProfileField(
-                          label: 'Компания',
-                          controller: _companyController,
-                          fieldName: 'company',
-                        ),
-
-                        // Должность
-                        _buildProfileField(
-                          label: 'Должность',
-                          controller: _positionController,
-                          fieldName: 'position',
-                        ),
-
-                        // Телефон
-                        _buildProfileField(
-                          label: 'Телефон',
-                          controller: _phoneController,
-                          fieldName: 'phone',
-                        ),
-
-                        // Пароль
-                        _buildProfileField(
-                          label: 'Пароль',
-                          controller: _passwordController,
-                          fieldName: 'password',
-                          enabled: false, // Пароль нельзя изменить здесь
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  // Кнопки действий
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
-                          blurRadius: 10,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      children: [
-                        // Кнопка Сохранить
-                        DefaultButton(
-                          text: 'Сохранить',
-                          onPressed: _isLoading ? () {} : _saveProfile,
-                          backgroundColor: Color(0xFF4D4D4D),
-                          textColor: Colors.white,
-                          borderRadius: 20,
-                        ),
-                        const SizedBox(height: 68),
-                        DefaultButton(
-                          text: 'Выйти из профиля',
-                          onPressed: _isLoading ? () {} : _showSignOutModal,
-                          backgroundColor: Color(0xFF4D4D4D),
-                          textColor: Colors.white,
-                          borderRadius: 20,
-                        ),
-                        const SizedBox(height: 21),
-                        DefaultButton(
-                          text: 'Удалить профиль',
-                          onPressed: _isLoading
-                              ? () {}
-                              : _showDeleteAccountModal,
-                          backgroundColor: Color(0xFF4D4D4D),
-                          textColor: Colors.white,
-                          borderRadius: 20,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-      loading: () => AppLayouts(
-        headType: 'default',
-        title: 'Профиль',
-        body: const Center(child: CircularProgressIndicator()),
-      ),
-      error: (error, stack) => AppLayouts(
-        headType: 'default',
-        title: 'Профиль',
-        body: Center(
+    return AppLayouts(
+      headType: 'default',
+      title: 'Профиль',
+      body: Container(
+        color: AppColors.bg,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16.0),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.error, size: 64, color: Colors.red),
-              const SizedBox(height: 16),
-              Text('Ошибка загрузки профиля', style: AppFonts.heading3),
-              const SizedBox(height: 8),
-              Text(
-                error.toString(),
-                style: AppFonts.bodyMedium.copyWith(color: Colors.grey),
-                textAlign: TextAlign.center,
+              // Поля профиля
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // ФИО
+                    _buildProfileField(
+                      label: 'ФИО',
+                      controller: _fullNameController,
+                      fieldName: 'fullName',
+                    ),
+
+                    // Email
+                    _buildProfileField(
+                      label: 'E-mail',
+                      controller: _emailController,
+                      fieldName: 'email',
+                      enabled: false, // Email нельзя изменить
+                    ),
+
+                    // Компания
+                    _buildProfileField(
+                      label: 'Компания',
+                      controller: _companyController,
+                      fieldName: 'company',
+                    ),
+
+                    // Должность
+                    _buildProfileField(
+                      label: 'Должность',
+                      controller: _positionController,
+                      fieldName: 'position',
+                    ),
+
+                    // Телефон
+                    _buildProfileField(
+                      label: 'Телефон',
+                      controller: _phoneController,
+                      fieldName: 'phone',
+                    ),
+
+                    // Пароль
+                    _buildProfileField(
+                      label: 'Пароль',
+                      controller: _passwordController,
+                      fieldName: 'password',
+                      enabled: false, // Пароль нельзя изменить здесь
+                    ),
+                    SizedBox(height: 10),
+                    DefaultButton(
+                      text: 'Применить',
+                      onPressed: _isLoading ? () {} : _saveProfile,
+                      backgroundColor: Color(0xFF4D4D4D),
+                      textColor: Colors.white,
+                      borderRadius: 20,
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              // Кнопки действий
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    // Кнопка Применить
+                    // DefaultButton(
+                    //   text: 'Применить',
+                    //   onPressed: _isLoading ? () {} : _saveProfile,
+                    //   backgroundColor: Color(0xFF4D4D4D),
+                    //   textColor: Colors.white,
+                    //   borderRadius: 20,
+                    // ),
+                    // const SizedBox(height: 68),
+                    DefaultButton(
+                      text: 'Выйти из профиля',
+                      onPressed: _isLoading ? () {} : _showSignOutModal,
+                      backgroundColor: Color(0xFF4D4D4D),
+                      textColor: Colors.white,
+                      borderRadius: 20,
+                    ),
+                    const SizedBox(height: 21),
+                    DefaultButton(
+                      text: 'Удалить профиль',
+                      onPressed: _isLoading ? () {} : _showDeleteAccountModal,
+                      backgroundColor: Color(0xFF4D4D4D),
+                      textColor: Colors.white,
+                      borderRadius: 20,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

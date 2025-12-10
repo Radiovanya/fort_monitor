@@ -7,22 +7,26 @@ import 'package:fort_monitor/presentation/widget/default_button.dart';
 
 class CustomSelect extends StatelessWidget {
   final String? label;
+  final String? title;
   final String? selectedValue;
   final String? hintText;
   final List<String> items;
   final Function(String?)? onChanged;
   final bool isRequired;
   final bool enabled;
+  final bool showSearch;
 
   const CustomSelect({
     super.key,
     this.label,
+    this.title,
     this.selectedValue,
     this.hintText,
     required this.items,
     this.onChanged,
     this.isRequired = false,
     this.enabled = true,
+    this.showSearch = false,
   });
 
   void _showModal(BuildContext context) {
@@ -31,10 +35,11 @@ class CustomSelect extends StatelessWidget {
     showDialog(
       context: context,
       builder: (context) => _SelectModal(
-        title: label ?? '',
+        title: title ?? label ?? '',
         items: items,
         selectedValue: selectedValue,
         onChanged: onChanged,
+        showSearch: showSearch,
       ),
     );
   }
@@ -91,12 +96,14 @@ class _SelectModal extends StatefulWidget {
   final List<String> items;
   final String? selectedValue;
   final Function(String?)? onChanged;
+  final bool showSearch;
 
   const _SelectModal({
     required this.title,
     required this.items,
     required this.selectedValue,
     required this.onChanged,
+    this.showSearch = false,
   });
 
   @override
@@ -149,27 +156,28 @@ class _SelectModalState extends State<_SelectModal> {
         child: Column(
           children: [
             Text(
-              widget.title.isEmpty ? 'Выбрать тс' : widget.title,
+              widget.title.isEmpty ? 'Выбрать исполнителя' : widget.title,
               style: AppFonts.jostMedium.copyWith(
                 fontSize: 24,
                 color: Colors.black,
               ),
             ),
-            const SizedBox(height: 45),
+            if (widget.showSearch) const SizedBox(height: 45),
 
             // Search
-            CustomInput(
-              hintText: 'поиск...',
-              onChanged: _filterItems,
-              controller: TextEditingController(),
-              isRequired: false,
-              enabled: true,
-              type: InputType.text,
-              textAlign: TextAlign.center,
-              fontSize: 24,
-              borderRadius: 100,
-              height: 44,
-            ),
+            if (widget.showSearch)
+              CustomInput(
+                hintText: 'поиск...',
+                onChanged: _filterItems,
+                controller: TextEditingController(),
+                isRequired: false,
+                enabled: true,
+                type: InputType.text,
+                textAlign: TextAlign.center,
+                fontSize: 24,
+                borderRadius: 100,
+                height: 44,
+              ),
             Expanded(
               child: ListView.builder(
                 padding: const EdgeInsets.only(top: 30, bottom: 30),
@@ -214,7 +222,7 @@ class _SelectModalState extends State<_SelectModal> {
               ),
             ),
 
-            DefaultButton(onPressed: _saveSelection, text: 'Сохранить'),
+            DefaultButton(onPressed: _saveSelection, text: 'Применить'),
           ],
         ),
       ),

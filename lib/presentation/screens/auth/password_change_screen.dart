@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fort_monitor/presentation/theme/app_colors.dart';
 import 'package:fort_monitor/presentation/theme/app_fonts.dart';
-import 'package:fort_monitor/presentation/riverpod/supabase_auth_notifier.dart';
 
 @RoutePage()
 class PasswordChangeScreen extends ConsumerStatefulWidget {
@@ -36,49 +35,21 @@ class _PasswordChangeScreenState extends ConsumerState<PasswordChangeScreen> {
       return;
     }
 
-    try {
-      await ref
-          .read(supabaseAuthNotifierProvider.notifier)
-          .resetPassword(_emailController.text.trim());
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Инструкции по сбросу пароля отправлены на ваш email',
-            ),
-            backgroundColor: Colors.green,
+    // Функция сброса пароля отключена
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Функция сброса пароля временно недоступна',
           ),
-        );
-        Navigator.pop(context);
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Ошибка сброса пароля: ${e.toString()}'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+          backgroundColor: Colors.orange,
+        ),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final isLoading = ref.watch(authLoadingProvider);
-    final error = ref.watch(authErrorProvider);
-
-    // Показываем ошибку если есть
-    if (error != null && mounted) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error), backgroundColor: Colors.red),
-        );
-        ref.read(authErrorProvider.notifier).state = null;
-      });
-    }
-
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -186,7 +157,7 @@ class _PasswordChangeScreenState extends ConsumerState<PasswordChangeScreen> {
                   width: double.infinity,
                   height: 56,
                   child: ElevatedButton(
-                    onPressed: isLoading ? null : _handleResetPassword,
+                    onPressed: _handleResetPassword,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.grey,
                       foregroundColor: Colors.white,
@@ -195,24 +166,13 @@ class _PasswordChangeScreenState extends ConsumerState<PasswordChangeScreen> {
                       ),
                       elevation: 0,
                     ),
-                    child: isLoading
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                Colors.white,
-                              ),
-                            ),
-                          )
-                        : Text(
-                            'Сбросить пароль',
-                            style: AppFonts.button.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                    child: Text(
+                      'Сбросить пароль',
+                      style: AppFonts.button.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
 

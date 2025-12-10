@@ -5,7 +5,6 @@ import 'package:fort_monitor/presentation/widget/inputs/custom_inputs.dart';
 import 'package:fort_monitor/presentation/widget/inputs/custom_selects.dart';
 import 'package:fort_monitor/presentation/widget/inputs/custom_file_upload.dart';
 import 'package:fort_monitor/presentation/widget/inputs/custom_checkbox.dart';
-import 'package:fort_monitor/presentation/widget/inputs/custom_radio_group.dart';
 import 'package:fort_monitor/presentation/widget/inputs/custom_warranty_counter.dart';
 import 'package:fort_monitor/presentation/theme/app_fonts.dart';
 import 'package:fort_monitor/presentation/widget/save_button.dart';
@@ -46,6 +45,7 @@ class _MainTiresScreenState extends State<MainTiresScreen> {
     },
   };
 
+  final serviceNameController = TextEditingController();
   final phoneController = TextEditingController();
   final addressController = TextEditingController();
   final costController = TextEditingController();
@@ -57,12 +57,26 @@ class _MainTiresScreenState extends State<MainTiresScreen> {
   @override
   void initState() {
     super.initState();
-    selectedServiceType = 'sto';
+    selectedServiceType = 'СТО';
+  }
+
+  String _getPlaceholderForServiceType() {
+    switch (selectedServiceType) {
+      case 'СТО':
+        return 'Введите название СТО';
+      case 'Сервисный центр':
+        return 'Введите название сервисного центра';
+      case 'Выездной специалист':
+        return 'Введите ФИО специалиста';
+      default:
+        return 'Введите значение';
+    }
   }
 
   @override
   void dispose() {
     checkboxController.dispose();
+    serviceNameController.dispose();
     phoneController.dispose();
     addressController.dispose();
     costController.dispose();
@@ -90,21 +104,26 @@ class _MainTiresScreenState extends State<MainTiresScreen> {
                 style: AppFonts.jostRegular.copyWith(fontSize: 20),
               ),
             ),
-            CustomRadioGroup(
+            CustomSelect(
               selectedValue: selectedServiceType,
-              onChanged: (value) {
-                setState(() {
-                  selectedServiceType = value;
-                });
+              hintText: 'Выберите тип сервиса',
+              items: ['СТО', 'Сервисный центр', 'Выездной специалист'],
+              onChanged: (String? value) {
+                if (value != null) {
+                  setState(() {
+                    selectedServiceType = value;
+                  });
+                }
               },
-              options: const [
-                RadioOption(label: 'СТО', value: 'sto'),
-                RadioOption(label: 'Сервисный центр', value: 'service_center'),
-                RadioOption(label: 'Магазин', value: 'shop'),
-              ],
+            ),
+            SizedBox(height: 10),
+            CustomInput(
+              type: InputType.text,
+              controller: serviceNameController,
+              hintText: _getPlaceholderForServiceType(),
+              isRequired: true,
             ),
             SizedBox(height: 15),
-
             CustomInput(
               label: 'Номер телефона',
               type: InputType.phone,

@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fort_monitor/presentation/theme/app_colors.dart';
 import 'package:fort_monitor/presentation/theme/app_fonts.dart';
-import 'package:fort_monitor/presentation/widget/icons.dart' as custom_icons;
-import 'package:fort_monitor/presentation/riverpod/supabase_auth_notifier.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:fort_monitor/presentation/router/app_router.dart';
 
@@ -42,67 +40,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 
   Future<void> _handleRegister() async {
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
-
-    if (!_isAgreementChecked) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Необходимо согласие на обработку персональных данных'),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return;
-    }
-
-    try {
-      await ref
-          .read(supabaseAuthNotifierProvider.notifier)
-          .signUp(
-            email: _emailController.text.trim(),
-            password: _passwordController.text,
-            fullName: _fullNameController.text.trim(),
-            company: _companyController.text.trim(),
-            position: _positionController.text.trim(),
-            phone: _phoneController.text.trim(),
-          );
-
-      // Проверяем успешность регистрации
-      final authState = ref.read(supabaseAuthNotifierProvider);
-      if (authState.hasValue && authState.value != null) {
-        // Успешная регистрация - переходим на главный экран
-        if (mounted) {
-          context.router.replaceAll([const MainScreenRoute()]);
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Ошибка регистрации: ${e.toString()}'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+    if (mounted) {
+      context.router.replaceAll([const MainScreenRoute()]);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final isLoading = ref.watch(authLoadingProvider);
-    final error = ref.watch(authErrorProvider);
-
-    // Показываем ошибку если есть
-    if (error != null && mounted) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error), backgroundColor: Colors.red),
-        );
-        ref.read(authErrorProvider.notifier).state = null;
-      });
-    }
-
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -254,7 +198,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   width: double.infinity,
                   height: 56,
                   child: ElevatedButton(
-                    onPressed: isLoading ? null : _handleRegister,
+                    onPressed: () => _handleRegister(),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.grey,
                       foregroundColor: Colors.white,
@@ -263,24 +207,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ),
                       elevation: 0,
                     ),
-                    child: isLoading
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                Colors.white,
-                              ),
-                            ),
-                          )
-                        : Text(
-                            'Зарегистрироваться',
-                            style: AppFonts.button.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                    child: Text(
+                      'Зарегистрироваться',
+                      style: AppFonts.button.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
 

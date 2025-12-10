@@ -5,7 +5,6 @@ import 'package:fort_monitor/presentation/widget/inputs/custom_inputs.dart';
 import 'package:fort_monitor/presentation/widget/inputs/custom_selects.dart';
 import 'package:fort_monitor/presentation/widget/inputs/custom_file_upload.dart';
 import 'package:fort_monitor/presentation/widget/inputs/custom_checkbox.dart';
-import 'package:fort_monitor/presentation/widget/inputs/custom_radio_group.dart';
 import 'package:fort_monitor/presentation/widget/inputs/custom_warranty_counter.dart';
 import 'package:fort_monitor/presentation/theme/app_fonts.dart';
 import 'package:fort_monitor/presentation/widget/save_button.dart';
@@ -53,7 +52,20 @@ class _MainRepairScreenState extends State<MainRepairScreen> {
   @override
   void initState() {
     super.initState();
-    selectedServiceType = 'sto';
+    selectedServiceType = 'СТО';
+  }
+
+  String _getPlaceholderForServiceType() {
+    switch (selectedServiceType) {
+      case 'СТО':
+        return 'Введите название СТО';
+      case 'Сервисный центр':
+        return 'Введите название сервисного центра';
+      case 'Выездной специалист':
+        return 'Введите ФИО специалиста';
+      default:
+        return 'Введите значение';
+    }
   }
 
   @override
@@ -86,18 +98,24 @@ class _MainRepairScreenState extends State<MainRepairScreen> {
                 style: AppFonts.jostRegular.copyWith(fontSize: 20),
               ),
             ),
-            CustomRadioGroup(
+            CustomSelect(
               selectedValue: selectedServiceType,
-              onChanged: (value) {
-                setState(() {
-                  selectedServiceType = value;
-                });
+              hintText: 'Выберите тип сервиса',
+              items: ['СТО', 'Сервисный центр', 'Выездной специалист'],
+              onChanged: (String? value) {
+                if (value != null) {
+                  setState(() {
+                    selectedServiceType = value;
+                  });
+                }
               },
-              options: const [
-                RadioOption(label: 'СТО', value: 'sto'),
-                RadioOption(label: 'Сервисный центр', value: 'service_center'),
-                RadioOption(label: 'Выездной специалист', value: 'out'),
-              ],
+            ),
+            SizedBox(height: 10),
+            CustomInput(
+              type: InputType.text,
+              controller: phoneController,
+              hintText: _getPlaceholderForServiceType(),
+              isRequired: true,
             ),
             SizedBox(height: 21),
             CustomInput(
@@ -117,7 +135,7 @@ class _MainRepairScreenState extends State<MainRepairScreen> {
             ),
             SizedBox(height: 15),
             CustomTextarea(
-              label: 'Какие работы выполнялись',
+              label: 'Кем выполнялись работы',
               controller: workDescriptionController,
               hintText: 'Опишите выполненные работы',
               isRequired: true,

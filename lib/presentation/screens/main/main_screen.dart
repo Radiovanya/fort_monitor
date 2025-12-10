@@ -16,7 +16,7 @@ class MainItem {
 }
 
 final List<MainItem> mainItems = [
-  MainItem(title: 'Регламентное обслуживание', route: 'routine'),
+  MainItem(title: 'Регламентированное ТО', route: 'routine'),
   MainItem(title: 'Ремонт', route: 'repair'),
   MainItem(title: 'Замена запасных частей', route: 'parts'),
   MainItem(title: 'Шины и диски', route: 'tires'),
@@ -112,6 +112,8 @@ class _MainScreenState extends State<MainScreen> {
               CustomSelect(
                 selectedValue: selectedVehicle,
                 hintText: 'Выберите ТС',
+                title: 'Выбрать ТС',
+                showSearch: true,
                 items: vehicles,
                 onChanged: (String? value) {
                   if (value != null) {

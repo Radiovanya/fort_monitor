@@ -135,11 +135,14 @@ class _CustomDateInputState extends State<CustomDateInput> {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 7),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Expanded(
-                      child: Center(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
                         child: Text(
                           _getDisplayText(),
                           style: AppFonts.jostRegular.copyWith(
@@ -148,15 +151,18 @@ class _CustomDateInputState extends State<CustomDateInput> {
                                 _getDisplayText() !=
                                     (widget.hintText ?? 'Выберите дату')
                                 ? Colors.black
-                                : Colors.grey,
+                                : Colors.grey[600],
                           ),
+                          textAlign: TextAlign.left,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ),
+                    SizedBox(width: 8),
                     Image.asset(
                       'assets/images/date_picker.png',
-                      width: 24,
-                      height: 24,
+                      width: 20,
+                      height: 20,
                     ),
                   ],
                 ),

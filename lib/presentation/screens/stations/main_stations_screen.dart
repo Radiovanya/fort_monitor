@@ -90,7 +90,7 @@ class _MainStationsScreenState extends State<MainStationsScreen> {
                   ),
                   SizedBox(height: 15),
                   CustomInput(
-                    label: 'Стоимость 1 литра*',
+                    label: 'Стоимость 1 литра',
                     type: InputType.text,
                     controller: fuelPriceController,
                     hintText: '',
